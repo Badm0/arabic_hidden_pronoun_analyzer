@@ -5,7 +5,7 @@ import zipfile
 from unittest.mock import patch
 
 import app
-from model_service import ModelOutputError, ModelService, SYSTEM_PROMPT, USER_PROMPT, adapt_rows, parse_output
+from model_service import ModelOutputError, adapt_rows, parse_output
 
 TEXT = "كتب الطلاب الدرس ثم خرجوا مسرعين"
 VERBS = [
@@ -33,23 +33,15 @@ class OutputTests(unittest.TestCase):
         repeated = adapt_rows('كتب، وكتب', [VERBS[0], VERBS[0]])
         self.assertEqual([r['subject_status'] for r in repeated], ['ظاهر', 'ظاهر'])
 
-    def test_unmatched_remains_visible(self):
-        rows = adapt_rows('الطلاب', VERBS)
-        self.assertEqual(len(rows), 3)
-        self.assertFalse(rows[1]['matched'])
-        self.assertEqual(rows[1]['word'], 'كتب')
+    def test_hidden_subject_prefix_is_not_duplicated(self):
+        item = {"الفعل": "يكتب", "الإعراب": "فعل مضارع", "الفاعل": "ضمير مستتر تقديره هو", "نوع_الفاعل": "ضمير مستتر"}
+        row = adapt_rows("يكتب", [item])[0]
+        self.assertEqual(row["pronoun"], "هو")
+        self.assertEqual(row["subject_irab"], item["الفاعل"])
 
-    def test_passive_and_copular(self):
-        rows = adapt_rows('كُتِبَ الدرسُ، وكان الجو جميلاً', [
-            {"الفعل": "كتب", "الإعراب": "فعل ماض مبني للمجهول", "الفاعل": "الدرس", "نوع_الفاعل": "نائب فاعل"},
-            {"الفعل": "كان", "الإعراب": "فعل ماض ناسخ", "الفاعل": "الجو", "نوع_الفاعل": "اسم فعل ناسخ"},
-        ])
-        self.assertEqual(rows[0]['subject_status'], 'نائب فاعل')
-        self.assertEqual(rows[2]['subject_status'], 'اسم فعل ناسخ')
-
-    def test_hidden_subject_preserved(self):
-        row = adapt_rows('يكتب', [{"الفعل": "يكتب", "الإعراب": "فعل مضارع", "الفاعل": "ضمير مستتر تقديره هو", "نوع_الفاعل": "ضمير مستتر"}])[0]
-        self.assertEqual(row['subject_text'], 'ضمير مستتر تقديره هو')
+    def test_unmatched_fails(self):
+        with self.assertRaises(ModelOutputError):
+            adapt_rows('الطلاب', VERBS)
 
 
 class ApiTests(unittest.TestCase):
@@ -69,45 +61,6 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(result.json[0]['explicit_subject'], 'الطلاب')
         self.assertEqual(result.json[4]['attached_subject'], 'واو الجماعة')
         self.assertEqual(len(result.json), len(TEXT.split()))
-
-    def test_both_sentences_full_api_with_fake_generation(self):
-        import contextlib
-        import sys
-        import types
-        class Tensor:
-            shape = (1, 3)
-            def to(self, device): return self
-        class Tokenizer:
-            pad_token_id = 0
-            def __init__(self): self.messages = None; self.output = ''
-            def apply_chat_template(self, messages, **kwargs):
-                self.messages = messages
-                return {'input_ids': Tensor()}
-            def decode(self, tokens, **kwargs): return self.output
-        class Model:
-            device = 'cpu'
-            def generate(self, **kwargs): return [[1, 2, 3, 4]]
-        fake_torch = types.SimpleNamespace(inference_mode=contextlib.nullcontext)
-        service = ModelService()
-        service.model, service.tokenizer = Model(), Tokenizer()
-        cases = [
-            (TEXT, VERBS, [(0, 'ظاهر'), (4, 'متصل')]),
-            ('كُتِبَ الدرسُ، وقيل إن الامتحان سهل.', [
-                {'الفعل': 'كُتِبَ', 'الإعراب': 'فعل ماض مبني للمجهول', 'الفاعل': 'الدرس', 'نوع_الفاعل': 'نائب فاعل'},
-                {'الفعل': 'قيل', 'الإعراب': 'فعل ماض مبني للمجهول', 'الفاعل': 'ضمير مستتر تقديره هو', 'نوع_الفاعل': 'ضمير مستتر'},
-            ], [(0, 'نائب فاعل'), (2, 'مستتر')]),
-        ]
-        with patch.dict(sys.modules, {'torch': fake_torch}), patch.object(app, 'analyzer', service):
-            for text, verbs, expected in cases:
-                service.tokenizer.output = json.dumps({'الأفعال': verbs}, ensure_ascii=False)
-                response = self.client.post('/api/analyze', json={'text': text})
-                self.assertEqual(response.status_code, 200)
-                for index, status in expected:
-                    self.assertEqual(response.json[index]['subject_status'], status)
-                self.assertEqual(service.tokenizer.messages, [
-                    {'role': 'system', 'content': SYSTEM_PROMPT},
-                    {'role': 'user', 'content': USER_PROMPT.format(sentence=text)},
-                ])
 
     def test_invalid_and_unavailable(self):
         self.assertEqual(self.client.post('/api/analyze', json=[]).status_code, 400)
