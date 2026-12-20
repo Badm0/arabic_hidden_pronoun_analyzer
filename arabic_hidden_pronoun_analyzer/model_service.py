@@ -39,36 +39,30 @@ def normalize(word: str) -> str:
 
 
 def adapt_rows(text: str, verbs: list[dict]) -> list[dict]:
-    # Preserve the browser's word indices; unmatched outputs remain visible as cards.
-    words = [part for part in re.split(r"\s+", text) if re.search(r"[\u0621-\u064a]", part)]
-    rows = [{"word": re.sub(r"[،؛؟!.,:;«»\"'()\[\]\-…]*$", "", word), "subject_status": "لا فعل"} for word in words]
-    unmatched = []
+    # Match the browser's whitespace splitting and Arabic character test exactly.
+    words = [part for part in re.split(r'\s+', text) if re.search(r'[\u0621-\u064a]', part)]
+    rows = [{"word": re.sub(r'[،؛؟!.,:;«»"\'()\[\]\-…]*$', '', word), "subject_status": "لا فعل"} for word in words]
     used = set()
     for item in verbs:
         verb = normalize(item["الفعل"])
+        # Prefer exact matches, then permit a single attached conjunction.
         match = next((i for i, w in enumerate(words) if i not in used and normalize(w) == verb), None)
         if match is None:
-            match = next((i for i, w in enumerate(words) if i not in used and normalize(w) in ("و" + verb, "ف" + verb)), None)
-        kind, subject, irab = item["نوع_الفاعل"], item["الفاعل"], item["الإعراب"]
-        if "نائب" in kind:
-            status = "نائب فاعل"
-        elif "ناسخ" in kind:
-            status = "اسم فعل ناسخ"
-        else:
-            status = next((s for s in ("مستتر", "متصل", "منفصل", "ظاهر") if s in kind), kind)
-        tense = next((label for needle, label in (("ماض", "ماضٍ"), ("مضارع", "مضارع"), ("أمر", "أمر")) if needle in irab), "غير محدد")
-        row = {"word": rows[match]["word"] if match is not None else item["الفعل"],
-               "subject_status": status, "subject_kind": kind, "subject_text": subject,
-               "subject_role": "نائب فاعل" if status == "نائب فاعل" else "اسم الفعل الناسخ" if status == "اسم فعل ناسخ" else "فاعل",
-               "verb_type": tense, "irab": irab, "matched": match is not None,
-               "explicit_subject": subject if status in ("ظاهر", "منفصل") else "",
-               "attached_subject": subject if status == "متصل" else ""}
+            match = next ( (i for i, w in enumerate(words) if i not in used and normalize(w) in ('و' + verb, 'ف' + verb)), None)
         if match is None:
-            unmatched.append(row)
-        else:
-            used.add(match)
-            rows[match] = row
-    return rows + unmatched
+            raise ModelOutputError("تعذّر مطابقة فعل أعاده النموذج مع النص الأصلي.")
+        used.add(match)
+        kind, subject, irab = item["نوع_الفاعل"], item["الفاعل"], item["الإعراب"]
+        status = next((s for s in ("مستتر", "متصل", "منفصل", "ظاهر") if s in kind), kind)
+        if status == kind and "اسم" in kind:
+            status = "ظاهر"
+        tense = next((label for needle, label in (("ماض", "ماضٍ"), ("مضارع", "مضارع"), ("أمر", "أمر")) if needle in irab), "غير محدد")
+        rows[match].update({"subject_status": status, "subject_role": "فاعل", "verb_type": tense,
+            "irab": irab, "subject_irab": subject, "explicit_subject": subject if status in ("ظاهر", "منفصل") else "",
+            "attached_subject": subject if status == "متصل" else "", "morph_pronoun": "",
+            "pronoun": re.sub(r"^ضمير\s+مستتر(?:\s+(?:وجوباً|جوازاً))?\s+تقديره\s*[:：]?\s*", "", subject).strip() if status == "مستتر" else "", "hidden_type": next((x for x in ("وجوباً", "جوازاً") if x in kind or x in subject), ""),
+            "reasons": [], "alternatives": []})
+    return rows
 
 
 class ModelService:
@@ -89,11 +83,7 @@ class ModelService:
 
             config = json.loads((self.adapter_dir / "adapter_config.json").read_text(encoding="utf-8"))
             base = config["base_model_name_or_path"]
-            # Transformers 4.x expects a mapping, whereas this exported tokenizer
-            # stores extra_special_tokens as a list. Tokens live in tokenizer.json.
-            tokenizer_config = json.loads((self.adapter_dir / "tokenizer_config.json").read_text(encoding="utf-8"))
-            tokenizer_kwargs = {"extra_special_tokens": {}} if isinstance(tokenizer_config.get("extra_special_tokens"), list) else {}
-            tokenizer = AutoTokenizer.from_pretrained(str(self.adapter_dir), **tokenizer_kwargs)
+            tokenizer = AutoTokenizer.from_pretrained(str(self.adapter_dir))
             kwargs = {}
             quantized = False
             if torch.cuda.is_available():

@@ -343,10 +343,3 @@ kbd {
     body { background: #fff; }
 }
 
-
-/* Additional model categories use the existing light/dark palette. */
-.c-deputy { color: var(--separate); } .c-copular { color: var(--teal); }
-.w--deputy, .chip--deputy, .vcard--deputy .vcard__subject { background: var(--separate-soft); color: var(--separate); }
-.w--copular, .chip--copular, .vcard--copular .vcard__subject { background: var(--attached-soft); color: var(--attached); }
-.vcard--deputy { border-inline-start-color: var(--separate); }
-.vcard--copular { border-inline-start-color: var(--attached); }
