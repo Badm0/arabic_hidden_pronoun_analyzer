@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="شعار محلل الفاعل">
+  <title>محلل الفاعل</title>
+  <rect width="120" height="120" rx="22" fill="#F4EDE0"/>
+  <!-- شبكة ٣×٣: الأركان فيروزية، والوسط والأطراف بلون حبر بغداد -->
+  <g>
+    <rect x="12" y="12" width="28" height="28" rx="2" fill="#1E8C8C"/>
+    <rect x="46" y="12" width="28" height="28" rx="2" fill="#1B2340"/>
+    <rect x="80" y="12" width="28" height="28" rx="2" fill="#1E8C8C"/>
+    <rect x="12" y="46" width="28" height="28" rx="2" fill="#1B2340"/>
+    <rect x="46" y="46" width="28" height="28" rx="2" fill="#1B2340"/>
+    <rect x="80" y="46" width="28" height="28" rx="2" fill="#1B2340"/>
+    <rect x="12" y="80" width="28" height="28" rx="2" fill="#1E8C8C"/>
+    <rect x="46" y="80" width="28" height="28" rx="2" fill="#1B2340"/>
+    <rect x="80" y="80" width="28" height="28" rx="2" fill="#1E8C8C"/>
+  </g>
+  <!-- المعيّن الذهبي (نقطة القلم) -->
+  <rect x="43" y="43" width="34" height="34" rx="2" fill="#C8963E" stroke="#F4EDE0" stroke-width="3" transform="rotate(45 60 60)"/>
+  <text x="60" y="63" text-anchor="middle" dominant-baseline="middle" font-family="Amiri, 'Traditional Arabic', 'Times New Roman', serif" font-size="27" font-weight="700" fill="#F4EDE0">ض</text>
+</svg>

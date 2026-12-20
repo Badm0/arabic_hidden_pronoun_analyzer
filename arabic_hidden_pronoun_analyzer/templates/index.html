@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>محلل الفاعل — اللغة العربية</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+    <script>
+        // تطبيق المظهر المحفوظ قبل رسم الصفحة (بلا وميض): فاتح | داكن | تلقائي
+        (function () {
+            try {
+                var m = localStorage.getItem("themeMode");
+                m = m ? JSON.parse(m) : "auto";
+                var dark = m === "dark" || (m === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- شريط النقاط: من القلم إلى البكسل -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <symbol id="dotstrip" viewBox="108 0 248 16">
+                <g class="ds-ink">
+                    <rect x="341" y="3" width="10" height="10" transform="rotate(45 346 8)"/>
+                    <rect x="326" y="3" width="10" height="10" transform="rotate(45 331 8)"/>
+                    <rect x="311" y="3" width="10" height="10" transform="rotate(45 316 8)"/>
+                    <rect x="296" y="3" width="10" height="10" transform="rotate(45 301 8)"/>
+                    <rect x="281" y="3" width="10" height="10" transform="rotate(45 286 8)"/>
+                    <rect x="266" y="3" width="10" height="10" transform="rotate(45 271 8)"/>
+                </g>
+                <rect class="ds-gold" x="251" y="3" width="10" height="10" transform="rotate(45 256 8)"/>
+                <g class="ds-teal">
+                    <rect x="232" y="3" width="10" height="10"/>
+                    <rect x="216" y="4" width="9" height="9"/>
+                    <rect x="201" y="5" width="8" height="8"/>
+                    <rect x="187" y="2" width="6" height="6"/>
+                    <rect x="174" y="10" width="5" height="5"/>
+                    <rect x="162" y="4" width="5" height="5"/>
+                    <rect x="151" y="11" width="4" height="4"/>
+                    <rect x="141" y="3" width="3" height="3"/>
+                    <rect x="131" y="9" width="3" height="3"/>
+                    <rect x="122" y="5" width="2" height="2"/>
+                </g>
+                <rect class="ds-gold" x="112" y="8" width="3" height="3"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <!-- ===================== الشريط العلوي ===================== -->
+    <header class="topbar">
+        <div class="topbar__inner">
+            <a class="brand" href="/" aria-label="محلل الفاعل — الصفحة الرئيسة">
+                <img class="brand__logo" src="{{ url_for('static', filename='logo.svg') }}" alt="" width="42" height="42">
+                <span class="brand__text">
+                    <strong>محلل الفاعل</strong>
+                    <small>الفاعل: ظاهرٌ أم متصلٌ أم مستتر</small>
+                </span>
+            </a>
+
+            <div class="topbar__tools">
+                <button type="button" class="icon-btn" id="historyBtn" title="التحليلات السابقة" aria-label="التحليلات السابقة">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M3.5 12a8.5 8.5 0 1 0 2.5-6M3 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="badge" id="historyCount" hidden>0</span>
+                </button>
+                <div class="theme-seg" role="radiogroup" aria-label="المظهر">
+                    <button type="button" role="radio" data-theme-mode="light" title="المظهر الفاتح">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        <span>فاتح</span>
+                    </button>
+                    <button type="button" role="radio" data-theme-mode="dark" title="المظهر الداكن">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>
+                        <span>داكن</span>
+                    </button>
+                    <button type="button" role="radio" data-theme-mode="auto" title="حسب إعداد الجهاز">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        <span>تلقائي</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- ===================== الكتابة ===================== -->
+        <section class="composer" aria-labelledby="composerTitle">
+            <h1 id="composerTitle" class="composer__title">اكتب جملةً عربيةً، وسأبيّن لك فاعلَ كلِّ فعل</h1>
+            <p class="composer__sub">بالحركات أو بدونها. والحركة على آخر الفعل تحسم القراءة.</p>
+
+            <div class="editor" id="editor">
+                <label class="sr-only" for="messageInput">النص المراد تحليله</label>
+                <textarea id="messageInput" class="editor__input" rows="3" dir="rtl" spellcheck="false" autocomplete="off"></textarea>
+
+                <div class="editor__bar">
+                    <div class="harakat" role="group" aria-label="إضافة حركة على الحرف السابق للمؤشر">
+                        <button type="button" data-mark="&#x064E;" title="فتحة">ـَ</button>
+                        <button type="button" data-mark="&#x064F;" title="ضمة">ـُ</button>
+                        <button type="button" data-mark="&#x0650;" title="كسرة">ـِ</button>
+                        <button type="button" data-mark="&#x0652;" title="سكون">ـْ</button>
+                        <button type="button" data-mark="&#x0651;" title="شدّة">ـّ</button>
+                        <button type="button" data-mark="&#x064B;" title="تنوين فتح">ـً</button>
+                        <button type="button" data-mark="&#x064C;" title="تنوين ضم">ـٌ</button>
+                        <button type="button" data-mark="&#x064D;" title="تنوين كسر">ـٍ</button>
+                    </div>
+                    <div class="editor__actions">
+                        <label class="btn btn--ghost" title="رفع ملف نصي أو ملف Word">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            رفع ملف
+                            <input type="file" id="fileInput" accept=".txt,.md,.csv,.tsv,.json,.docx" hidden>
+                        </label>
+                        <button type="button" class="btn btn--ghost" id="clearInput" hidden>مسح</button>
+                        <button type="button" class="btn btn--primary" id="analyzeBtn">حلِّل</button>
+                    </div>
+                </div>
+                <div class="editor__drop" aria-hidden="true">أفلت الملف هنا</div>
+            </div>
+            <p class="hint">
+                <kbd>Enter</kbd> للتحليل، و<kbd>Shift</kbd> + <kbd>Enter</kbd> لسطر جديد.
+                الملفات المقبولة: TXT ‏· DOCX ‏· CSV ‏· JSON.
+                <button type="button" class="link-btn" id="examplesBtn">أمثلة جاهزة</button>
+            </p>
+        </section>
+
+        <!-- ===================== النتائج ===================== -->
+        <section class="results" id="results" aria-labelledby="resultsTitle" hidden>
+            <div class="results__head">
+                <h2 id="resultsTitle">النتيجة</h2>
+                <div class="results__tools">
+                    <button type="button" class="btn btn--ghost btn--sm" id="downloadCsv">تنزيل Excel ‏(CSV)</button>
+                    <button type="button" class="btn btn--ghost btn--sm" id="printBtn">طباعة / PDF</button>
+                </div>
+            </div>
+
+            <p class="summary" id="summary"></p>
+
+            <div class="sentence" id="highlighted" aria-label="الجملة بعد التحليل"></div>
+
+            <div class="legend" aria-label="دليل الألوان">
+                <span class="chip chip--explicit">فاعل اسم ظاهر</span>
+                <span class="chip chip--attached">فاعل ضمير متصل</span>
+                <span class="chip chip--hidden">فاعل ضمير مستتر</span>
+                <span class="chip chip--separate">فاعل ضمير منفصل</span>
+            </div>
+
+            <div class="verbs" id="verbCards"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <svg class="dotstrip" aria-hidden="true"><use href="#dotstrip"/></svg>
+        <p class="slogan">معاً لحماية اللغة العربية</p>
+    </footer>
+
+    <!-- لوحة جانبية: السجل / الأمثلة -->
+    <div class="drawer" id="drawer" aria-hidden="true">
+        <div class="drawer__backdrop" data-close></div>
+        <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+            <div class="drawer__head">
+                <h3 id="drawerTitle"></h3>
+                <button type="button" class="icon-btn" data-close aria-label="إغلاق">✕</button>
+            </div>
+            <div class="drawer__body" id="drawerBody"></div>
+        </aside>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="{{ url_for('static', filename='chat.js') }}"></script>
+</body>
+</html>
