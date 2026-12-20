@@ -1,35 +1,6 @@
-# ---------------------------------------------------------------
-# Arabic Hidden Pronoun Analyzer - dependencies
-# Works with Python 3.11 - 3.14.
-#
-# NOTE: camel-tools itself is installed separately with --no-deps
-# (see setup_windows.bat / التشغيل.md) because its optional "camel-kenlm"
-# dependency cannot be installed on Windows without a C++ compiler,
-# and this project does not need it (nor torch/transformers).
-# ---------------------------------------------------------------
-
-# Web API
-flask>=2.2
-flask-swagger-ui>=4.11
-
-# Runtime dependencies that CAMeL Tools needs for MLEDisambiguator
-numpy
-pandas
-scipy
-scikit-learn
-dill
-docopt
-emoji
-pyrsistent
-regex
-requests
-six
-tabulate
-tqdm
-cachetools
-future
-muddler
-
-# Desktop UI and charts (python main.py)
-PyQt6>=6.6
-matplotlib>=3.8
+flask>=2.2,<4
+torch>=2.4
+transformers>=4.51,<5
+peft>=0.21.2
+accelerate>=1.0
+safetensors>=0.4
